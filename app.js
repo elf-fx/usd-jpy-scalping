@@ -42,7 +42,7 @@ function setSig(s,t){
 }
 
 function chart(b){
-  let c=$("#chart"),x=c.getContext("2d");
+  let c=$("chart"),x=c.getContext("2d");
   let d=b.slice(-60);
   if(!d.length)return;
   let lo=Math.min(...d.map(v=>v.low));
