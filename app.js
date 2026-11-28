@@ -40,17 +40,32 @@ function setSig(s,t){
  }
  prev=s;
 }
+
 function chart(b){
- let c=$("chart"),x=c.getContext("2d"),v=b.map(z=>z.close);
- let lo=Math.min(...v),hi=Math.max(...v),pad=(hi-lo)*.12||.01;
- lo-=pad;hi+=pad;x.clearRect(0,0,c.width,c.height);
- x.strokeStyle="#35df83";x.lineWidth=2;x.beginPath();
- v.forEach((n,i)=>{
-  let px=8+i*(c.width-16)/(v.length-1);
-  let py=c.height-8-(n-lo)/(hi-lo)*(c.height-16);
-  i?x.lineTo(px,py):x.moveTo(px,py);
- });
- x.stroke();
+  let c=$("#chart"),x=c.getContext("2d");
+  let d=b.slice(-60);
+  if(!d.length)return;
+  let lo=Math.min(...d.map(v=>v.low));
+  let hi=Math.max(...d.map(v=>v.high));
+  let pad=(hi-lo)*0.08||0.001;
+  lo-=pad;hi+=pad;
+  x.clearRect(0,0,c.width,c.height);
+  let step=(c.width-16)/d.length;
+  let w=Math.max(2,Math.min(10,step*0.62));
+  d.forEach((v,i)=>{
+    let px=8+step*i+step/2;
+    let y=n=>c.height-8-(n-lo)/(hi-lo)*(c.height-16);
+    x.strokeStyle=v.close>=v.open?"#35df83":"#ff5252";
+    x.fillStyle=x.strokeStyle;
+    x.lineWidth=1.5;
+    x.beginPath();
+    x.moveTo(px,y(v.high));
+    x.lineTo(px,y(v.low));
+    x.stroke();
+    let top=y(Math.max(v.open,v.close));
+    let bottom=y(Math.min(v.open,v.close));
+    x.fillRect(px-w/2,top,w,Math.max(1,bottom-top));
+  });
 }
 
 // 時間足切り替えボタン
