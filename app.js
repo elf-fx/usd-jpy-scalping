@@ -95,6 +95,15 @@ async function load(){
   let b=d.values.reverse().map(v=>({
    datetime:v.datetime,open:+v.open,high:+v.high,low:+v.low,close:+v.close
   }));
+// 単発の異常価格を補正
+for(let i=1;i<b.length-1;i++){
+ const p=b[i-1].close;
+ const c=b[i].close;
+ const n=b[i+1].close;
+ if(Math.abs(c-p)>0.15 && Math.abs(n-p)<0.03){
+  b[i]={...b[i],open:p,high:p,low:p,close:p};
+ }
+}
 
   // 最新の形成中の足を判定から除外
   if(b.length>30)b.pop();
