@@ -1,4 +1,4 @@
-
+// USDJPYアプリ更新
 const $=x=>document.getElementById(x);let prev="WAIT";const api="https://api.twelvedata.com/time_series";
 function ema(a,p){let k=2/(p+1),v=a[0];for(let i=1;i<a.length;i++)v=a[i]*k+v*(1-k);return v}
 function rsi(a){let g=0,l=0;for(let i=a.length-14;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
