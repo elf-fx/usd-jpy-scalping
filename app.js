@@ -41,32 +41,100 @@ function setSig(s,t){
  prev=s;
 }
 
+
 function chart(b){
-  let c=$("chart"),x=c.getContext("2d");
-  let d=b.slice(-60);
+  const c=$("chart"),x=c.getContext("2d");
+  const d=b.slice(-60);
   if(!d.length)return;
+
+  const W=c.width,H=c.height;
+  const L=12,R=68,T=22,B=30;
+  const PW=W-L-R,PH=H-T-B;
+
   let lo=Math.min(...d.map(v=>v.low));
   let hi=Math.max(...d.map(v=>v.high));
-  let pad=(hi-lo)*0.08||0.001;
+  const pad=(hi-lo)*0.12||0.001;
   lo-=pad;hi+=pad;
-  x.clearRect(0,0,c.width,c.height);
-  let step=(c.width-16)/d.length;
-  let w=Math.max(2,Math.min(10,step*0.62));
+
+  const y=n=>T+PH-(n-lo)/(hi-lo)*PH;
+  x.clearRect(0,0,W,H);
+
+  // 価格目盛りとグリッド
+  x.font="12px sans-serif";
+  x.textAlign="left";
+  x.lineWidth=1;
+
+  for(let i=0;i<=4;i++){
+    const yy=T+PH*i/4;
+    const price=hi-(hi-lo)*i/4;
+    x.strokeStyle="#294139";
+    x.beginPath();
+    x.moveTo(L,yy);
+    x.lineTo(W-R+4,yy);
+    x.stroke();
+    x.fillStyle="#b5c9bf";
+    x.fillText(price.toFixed(3),W-R+7,yy+4);
+  }
+
+  const step=PW/d.length;
+  const cw=Math.max(2,Math.min(10,step*.7));
+
+  // ローソク足
   d.forEach((v,i)=>{
-    let px=8+step*i+step/2;
-    let y=n=>c.height-8-(n-lo)/(hi-lo)*(c.height-16);
-    x.strokeStyle=v.close>=v.open?"#35df83":"#ff5252";
-    x.fillStyle=x.strokeStyle;
+    const px=L+step*(i+.5);
+    const up=v.close>=v.open;
+    const color=up?"#35df83":"#ff626b";
+    x.strokeStyle=color;
+    x.fillStyle=color;
     x.lineWidth=1.5;
     x.beginPath();
     x.moveTo(px,y(v.high));
     x.lineTo(px,y(v.low));
     x.stroke();
-    let top=y(Math.max(v.open,v.close));
-    let bottom=y(Math.min(v.open,v.close));
-    x.fillRect(px-w/2,top,w,Math.max(1,bottom-top));
+
+    const top=y(Math.max(v.open,v.close));
+    const bottom=y(Math.min(v.open,v.close));
+    x.fillRect(px-cw/2,top,cw,Math.max(2,bottom-top));
   });
+
+  // EMA9・EMA20
+  function drawEMA(period,color){
+    const k=2/(period+1);
+    let value=d[0].close;
+    x.beginPath();
+    x.strokeStyle=color;
+    x.lineWidth=2;
+    d.forEach((v,i)=>{
+      value=i===0?v.close:v.close*k+value*(1-k);
+      const px=L+step*(i+.5);
+      if(i===0)x.moveTo(px,y(value));
+      else x.lineTo(px,y(value));
+    });
+    x.stroke();
+  }
+
+  drawEMA(9,"#35df83");
+  drawEMA(20,"#ffca65");
+
+  // 時間目盛り
+  x.fillStyle="#b5c9bf";
+  x.font="11px sans-serif";
+  x.textAlign="center";
+
+  [0,Math.floor(d.length/2),d.length-1].forEach(i=>{
+    const time=d[i].datetime||"";
+    x.fillText(time.slice(11,16),L+step*(i+.5),H-8);
+  });
+
+  // EMA凡例
+  x.textAlign="left";
+  x.font="12px sans-serif";
+  x.fillStyle="#35df83";
+  x.fillText("EMA9",L,T-7);
+  x.fillStyle="#ffca65";
+  x.fillText("EMA20",L+55,T-7);
 }
+
 
 // 時間足切り替えボタン
 function setupTimeframe(){
