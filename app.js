@@ -141,9 +141,9 @@ function setupTimeframe(){
  let c=$("chart");
  let box=document.createElement("div");
  box.style.cssText="display:flex;gap:10px;margin:10px 0;";
- ["1min","5min"].forEach(t=>{
-  let b=document.createElement("button");
-  b.textContent=t==="1min"?"1分足":"5分足";
+ ["1min","3min","5min"].forEach(t=>{
+ let b=document.createElement("button");
+ b.textContent=t==="1min"?"1分足":t==="3min"?"3分足":"5分足";
   b.style.flex="1";
   b.onclick=()=>{
    timeframe=t;
@@ -158,7 +158,7 @@ function setupTimeframe(){
  updateTimeframe();
 }
 function updateTimeframe(){
- ["1min","5min"].forEach(t=>{
+ ["1min","3min","5min"].forEach(t=>{
   let b=$("tf_"+t);
   if(!b)return;
   b.style.background=t===timeframe?"#168653":"#263b32";
@@ -172,8 +172,7 @@ async function load(){
  if(!k){$("status").textContent="APIキー未設定";return;}
  $("status").textContent="取得中";
  try{
-  let u=api+"?symbol=USD/JPY&interval="+timeframe+"&outputsize=101&timezone=UTC&apikey="+encodeURIComponent(k);
-  let r=await fetch(u),d=await r.json();
+  let u=api+"?symbol=USD/JPY&interval="+(timeframe==="3min"?"1min":timeframe)+"&outputsize="+(timeframe==="3min"?300:101)+"&timezone=UTC&apikey="+encodeURIComponent(k);
   if(!d.values)throw Error(d.message||"データ取得失敗");
   let b=d.values.reverse().map(v=>({
    datetime:v.datetime,open:+v.open,high:+v.high,low:+v.low,close:+v.close
